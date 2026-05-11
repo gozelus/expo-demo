@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "expo-demo",
+    "slug": "expo-demo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "expodemo",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.xvc.expodemo",
+      "infoPlist": {
+        "NSCameraUsageDescription": "用于拍照与二维码扫描演示。",
+        "NSContactsUsageDescription": "用于通讯录读取演示。所有数据仅在本地展示，不外发。",
+        "NSPhotoLibraryUsageDescription": "用于保存拍照结果（可选）。"
+      }
+    },
+    "android": {
+      "package": "com.xvc.expodemo",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_CONTACTS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        { "cameraPermission": "用于拍照与二维码扫描演示。" }
+      ],
+      [
+        "expo-contacts",
+        { "contactsPermission": "用于通讯录读取演示。所有数据仅在本地展示，不外发。" }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
