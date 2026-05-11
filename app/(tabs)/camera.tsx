@@ -12,7 +12,8 @@
  *   - 用 CameraView 不是 Camera（旧 API 已 deprecated）
  *   - 权限拒绝态走 lib/permissions.ts 的 settings deeplink
  */
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
+import { CameraView, type BarcodeScanningResult } from 'expo-camera';
+import { useCameraPermissions } from '@/lib/permissions';
 import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';

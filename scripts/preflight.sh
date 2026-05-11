@@ -33,7 +33,11 @@ echo "===================="
 
 required_node=$(cat .nvmrc 2>/dev/null || echo "20")
 current_node=$(node -v 2>/dev/null | sed 's/v//' | cut -d. -f1)
-if [ "$current_node" = "$required_node" ]; then
+if [ -z "$current_node" ]; then
+  err "Node 未安装或版本检测失败"
+  echo "  修复：安装 Node 20+（建议 nvm install 20）"
+  FAIL=$((FAIL + 1))
+elif [ "$current_node" = "$required_node" ]; then
   ok "Node $current_node（匹配 .nvmrc）"
   PASS=$((PASS + 1))
 else
