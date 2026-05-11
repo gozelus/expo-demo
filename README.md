@@ -29,7 +29,11 @@ npm install
 cp .env.example .env
 # 编辑 .env 填入 DashScope key：https://dashscope.console.aliyun.com
 
-# 3. 启动
+# 3. 烟雾测试：先 bundle 一次，确认 babel/metro 链能跑通（约 30 秒）
+npm run smoke-test
+# 看到「Exported: /tmp/expo-demo-bundle-smoke」就过了
+
+# 4. 启动
 npm start
 ```
 

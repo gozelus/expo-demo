@@ -1,5 +1,52 @@
 # 常见问题与对策
 
+## 首次 `npm start` 报 `Cannot find module 'react-native-worklets/plugin'`
+
+**原因**：Reanimated v4 把 worklet runtime 拆成独立包 `react-native-worklets`，需要直接装。
+**修复**：本仓库已在 `package.json` 显式列为依赖，`npm install` 一次到位。如果你删了 lock 重装出问题，跑：
+
+```bash
+npx expo install react-native-worklets
+```
+
+## 报 `Cannot find module 'babel-preset-expo'`
+
+**原因**：npm 在 peer dep 冲突时把 `babel-preset-expo` 当 nested dep 误删（曾经发生在 react-native-worklets 安装时）。
+**修复**：
+
+```bash
+npm install babel-preset-expo@~54.0.10 --save-dev --legacy-peer-deps
+```
+
+如果反复出问题，干脆全删重装：
+
+```bash
+rm -rf node_modules package-lock.json
+npm install --legacy-peer-deps
+```
+
+## 报 `Unable to resolve "expo-linking"` / `Unable to resolve "expo-constants"`
+
+**原因**：expo-router 的 peer dep。本仓库已列在 `package.json`，但 npm 在某些版本下不会自动装 peer。
+**修复**：
+
+```bash
+npx expo install expo-linking expo-constants
+```
+
+或一次性扫所有版本：`npx expo-doctor` 会列出缺什么。
+
+## `npx expo-doctor` 报「Major version mismatches」
+
+**原因**：某个包装到的版本超出当前 Expo SDK 范围。
+**修复**：
+
+```bash
+npx expo install --check
+```
+
+按提示自动校正。
+
 ## Metro bundler 不停 reloading
 
 **原因**：Watchman 缓存

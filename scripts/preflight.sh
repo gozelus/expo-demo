@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set +e
 
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
+GREEN=$'\033[0;32m'
+RED=$'\033[0;31m'
+YELLOW=$'\033[1;33m'
+NC=$'\033[0m'
 
-ok()   { echo -e "${GREEN}✓${NC} $1"; }
-err()  { echo -e "${RED}✗${NC} $1"; }
-warn() { echo -e "${YELLOW}⚠${NC} $1"; }
+ok()   { printf "${GREEN}✓${NC} %s\n" "$1"; }
+err()  { printf "${RED}✗${NC} %s\n" "$1"; }
+warn() { printf "${YELLOW}⚠${NC} %s\n" "$1"; }
 
 PASS=0
 FAIL=0
@@ -41,7 +41,7 @@ elif [ "$current_node" = "$required_node" ]; then
   ok "Node $current_node（匹配 .nvmrc）"
   PASS=$((PASS + 1))
 else
-  err "Node 版本不匹配（当前 $current_node，需要 $required_node）"
+  err "Node 版本不匹配（当前 ${current_node}，需要 ${required_node}）"
   echo "  修复：nvm install $required_node && nvm use $required_node"
   echo "  如果没装 nvm：brew install nvm 后 source ~/.zshrc"
   FAIL=$((FAIL + 1))
@@ -94,6 +94,20 @@ else
 fi
 
 check "可达 Expo CDN" "curl -sIf https://api.expo.dev > /dev/null" "检查网络代理"
+
+# expo-doctor：抓 peer dep 缺失与版本错配（我们之前踩过 react-native-worklets / babel-preset-expo / expo-linking / expo-constants 都是这里能抓到的）
+if [ -d node_modules ]; then
+  if npx --no-install expo-doctor >/dev/null 2>&1; then
+    ok "expo-doctor 全部检查通过"
+    PASS=$((PASS + 1))
+  else
+    err "expo-doctor 检测到依赖问题"
+    echo "  修复：npx expo-doctor 看详细，然后跑 'npx expo install --check' 自动校正版本"
+    FAIL=$((FAIL + 1))
+  fi
+else
+  warn "node_modules 不存在，跳过 expo-doctor（先跑 npm install）"
+fi
 
 echo ""
 echo "===================="
