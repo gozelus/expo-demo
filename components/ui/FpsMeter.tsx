@@ -3,8 +3,6 @@ import { Platform, Text, View } from 'react-native';
 import { useFrameCallback, useSharedValue, runOnJS } from 'react-native-reanimated';
 
 export function FpsMeter() {
-  if (!__DEV__) return null;
-
   const lastTime = useSharedValue(0);
   const frames = useSharedValue(0);
   const [fps, setFps] = useState(60);
@@ -28,6 +26,8 @@ export function FpsMeter() {
       runOnJS(scheduleFpsUpdate)(computed);
     }
   });
+
+  if (!__DEV__) return null;
 
   const color = fps >= 58 ? '#22c55e' : fps >= 50 ? '#eab308' : '#ef4444';
 
