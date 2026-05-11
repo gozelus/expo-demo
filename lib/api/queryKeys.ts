@@ -1,7 +1,6 @@
 export const queryKeys = {
-  pokemon: {
-    all: ['pokemon'] as const,
-    list: (limit: number) => ['pokemon', 'list', limit] as const,
-    detail: (id: string) => ['pokemon', 'detail', id] as const,
+  news: {
+    all: ['news'] as const,
+    topStories: (limit: number) => ['news', 'top', limit] as const,
   },
 } as const;
