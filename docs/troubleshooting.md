@@ -1,5 +1,17 @@
 # 常见问题与对策
 
+## Android 已知差异 & 风险
+
+- **过场动画**：iOS Liquid Glass 透明 tabbar + 共享元素过场，Android 自动 fallback 到 Material 3 tabbar + 标准淡入淡出。视觉差异是设计意图，不是 bug。
+- **共享元素过场（`sharedTransitionTag`）**：Reanimated 4 实验 API。iOS 上稳定；**Android 上不保证有飞入飞出效果**，可能只是 fade。要做强保证可以改用 `react-native-reanimated-shared-element`（需 Dev Build）。
+- **Native Tabs 图标**：我们配的是 `<Icon sf="house.fill" drawable="home" />`。iOS 直接读 SF Symbol，Android 读 `drawable` 资源名。如果 Android 上图标显示为默认占位，把 `drawable=` 换成 Android 系统自带的 vector drawable 名（如 `ic_menu_home`、`ic_menu_camera`），或者改用 `<Icon src={require('@/assets/icons/home.png')} />`。
+- **FpsMeter 数值**：Android Hermes 引擎刷新机制和 iOS 不同，数值可能略偏低，但不影响实际感知流畅度。
+- **Haptics 触觉**：Android 用 Vibration API，比 iOS Taptic Engine 颗粒度粗（基本就是「短震一下」），是平台限制不是 bug。
+- **通讯录 / 相机权限**：`app.json` 已配 `permissions` 数组。Android sim 默认通讯录是空的，需在 sim 里手动加几个联系人才能看到列表。
+- **Android Studio**：用 sim 跑要装 Android Studio + 至少一个 AVD（Pixel 5 / API 33+）。`adb devices` 能看到设备就 OK。
+- **`expo/fetch` streaming**：跨平台都 work，不是 iOS 专属。
+- **建议验证流程**：每次涉及原生模块的改动后，**iOS + Android sim 各跑一次**再合并。
+
 ## 首次 `npm start` 报 `Cannot find module 'react-native-worklets/plugin'`
 
 **原因**：Reanimated v4 把 worklet runtime 拆成独立包 `react-native-worklets`，需要直接装。

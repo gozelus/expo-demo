@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
     "seed": "node scripts/seed-mock.mjs",
-    "smoke-test": "rm -rf /tmp/expo-demo-bundle-smoke && expo export --platform ios --output-dir /tmp/expo-demo-bundle-smoke --dev --no-minify"
+    "smoke-test": "rm -rf /tmp/expo-demo-bundle-smoke && expo export --platform all --output-dir /tmp/expo-demo-bundle-smoke --dev --no-minify"
   },
   "dependencies": {
     "@shopify/flash-list": "2.0.2",
