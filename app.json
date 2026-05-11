@@ -41,12 +41,17 @@
       "expo-router",
       [
         "expo-camera",
-        { "cameraPermission": "用于拍照与二维码扫描演示。" }
+        {
+          "cameraPermission": "用于拍照与二维码扫描演示。"
+        }
       ],
       [
         "expo-contacts",
-        { "contactsPermission": "用于通讯录读取演示。所有数据仅在本地展示，不外发。" }
-      ]
+        {
+          "contactsPermission": "用于通讯录读取演示。所有数据仅在本地展示，不外发。"
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
