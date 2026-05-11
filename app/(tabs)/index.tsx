@@ -54,6 +54,7 @@ export default function HomeTab() {
         data={data}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <FeedCell item={item} />}
+        ListFooterComponent={<View style={{ height: 100 }} />}
       />
       <FpsMeter />
     </SafeAreaView>

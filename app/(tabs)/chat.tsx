@@ -40,18 +40,30 @@ const SUGGESTED_PROMPTS = [
 
 function Bubble({ msg, index }: { msg: DisplayMessage; index: number }) {
   const isUser = msg.role === 'user';
+  const hasThinking = !isUser && !!msg.thinking?.trim();
+  const isThinkingOnly = hasThinking && !msg.content;
+
   return (
     <MotiView
       from={{ opacity: 0, translateY: 8 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{ type: 'timing', duration: 220, delay: index === 0 ? 0 : 40 }}
-      className={`my-1 max-w-[80%] rounded-2xl px-4 py-2 ${
+      className={`my-1 max-w-[85%] rounded-2xl px-4 py-2 ${
         isUser ? 'self-end bg-slate-900' : 'self-start bg-slate-100'
       }`}
     >
-      <Text className={isUser ? 'text-white' : 'text-slate-900'}>
-        {msg.content || '...'}
-      </Text>
+      {hasThinking && (
+        <View className="mb-1.5 border-l-2 border-slate-300 pl-2">
+          <Text className="text-xs italic text-slate-500">
+            💭 {msg.thinking?.trim()}
+          </Text>
+        </View>
+      )}
+      {!isThinkingOnly && (
+        <Text className={isUser ? 'text-white' : 'text-slate-900'}>
+          {msg.content || (hasThinking ? '' : '...')}
+        </Text>
+      )}
     </MotiView>
   );
 }

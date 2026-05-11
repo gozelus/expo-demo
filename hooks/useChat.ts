@@ -1,13 +1,18 @@
+import * as Haptics from 'expo-haptics';
 import { useCallback, useRef, useState } from 'react';
 
 import { streamChat, type ChatMessage } from '@/lib/ai/dashscope';
 
-export type DisplayMessage = ChatMessage & { id: string };
+export type DisplayMessage = ChatMessage & {
+  id: string;
+  thinking?: string; // reasoning_content（思考过程）累积，只有 reasoning model 才有
+};
 
 const SYSTEM_MESSAGE: DisplayMessage = {
   id: 'system',
   role: 'system',
-  content: '你是通义千问，一个由阿里云开发的中文 AI 助手。回答尽量简洁、有用，必要时分点说明。',
+  content:
+    '你是通义千问，一个由阿里云开发的中文 AI 助手。回答尽量简洁、有用，必要时分点说明。所有回复一律使用中文。',
 };
 
 export function useChat() {
@@ -23,6 +28,9 @@ export function useChat() {
 
   const send = useCallback(async (text: string) => {
     if (!text.trim() || streaming) return;
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
     idCounter.current += 1;
     const userMsg: DisplayMessage = {
       id: `u-${idCounter.current}`,
@@ -35,24 +43,32 @@ export function useChat() {
       id: assistantId,
       role: 'assistant',
       content: '',
+      thinking: '',
     };
 
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
     setStreaming(true);
 
     try {
-      const history: ChatMessage[] = [...messages, userMsg].map(({ role, content }) => ({
-        role,
-        content,
-      }));
+      const history: ChatMessage[] = [...messages, userMsg]
+        .filter((m): m is DisplayMessage => m.role !== undefined)
+        .map(({ role, content }) => ({ role, content }));
+
       for await (const delta of streamChat(history)) {
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId ? { ...m, content: m.content + delta } : m,
-          ),
+          prev.map((m) => {
+            if (m.id !== assistantId) return m;
+            if (delta.thinking) {
+              return { ...m, thinking: (m.thinking ?? '') + delta.text };
+            }
+            return { ...m, content: m.content + delta.text };
+          }),
         );
       }
+
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId

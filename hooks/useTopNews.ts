@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
 import { queryKeys } from '@/lib/api/queryKeys';
@@ -14,17 +14,42 @@ export type NewsItem = {
 };
 
 const HN_API = 'https://hacker-news.firebaseio.com/v0';
+const PAGE_SIZE = 20;
 
-export function useTopNews(limit = 30) {
+/**
+ * 拉 HN top stories 的 id 列表。500 条左右，缓存 5 分钟避免重复拉。
+ */
+function useTopStoryIds() {
   return useQuery({
-    queryKey: queryKeys.news.topStories(limit),
-    queryFn: async () => {
-      const ids = await apiFetch<number[]>(`${HN_API}/topstories.json`);
-      const top = ids.slice(0, limit);
+    queryKey: queryKeys.news.topIds(),
+    queryFn: () => apiFetch<number[]>(`${HN_API}/topstories.json`),
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+/**
+ * 分页：每页 20 条 item，pageParam 是起始 index。
+ * 通过 enabled 等 id 列表先到位再 fire。
+ */
+export function useTopNewsInfinite() {
+  const { data: ids } = useTopStoryIds();
+
+  return useInfiniteQuery({
+    queryKey: queryKeys.news.pages(),
+    enabled: !!ids,
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      if (!ids) return [] as NewsItem[];
+      const slice = ids.slice(pageParam, pageParam + PAGE_SIZE);
       const items = await Promise.all(
-        top.map((id) => apiFetch<NewsItem>(`${HN_API}/item/${id}.json`)),
+        slice.map((id) => apiFetch<NewsItem>(`${HN_API}/item/${id}.json`)),
       );
       return items.filter((it): it is NewsItem => it !== null);
+    },
+    getNextPageParam: (_lastPage, allPages, lastPageParam) => {
+      const total = ids?.length ?? 0;
+      const nextStart = (lastPageParam as number) + PAGE_SIZE;
+      return nextStart < total ? nextStart : undefined;
     },
   });
 }
