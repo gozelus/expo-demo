@@ -79,7 +79,7 @@ assets/
 ## 常见 pitfalls（claude 容易踩的）
 
 - `expo-camera` 用 **`CameraView`** 不是旧的 `Camera`（已 deprecated）。注意 v17 的 import 形态是 `import { CameraView, useCameraPermissions } from 'expo-camera'`
-- 网络请求一律走 `lib/api/client.ts` 的 `apiFetch`（或 `fetchWithRetry`），**不要直接写 `fetch`**，也不要在 React Query 里再配 `retry`；详见 `docs/networking.md`
+- 网络请求一律走 `lib/api/client.ts` 的 `apiFetch`（或 `fetchWithRetry`），**不要直接写 `fetch`**（AI 聊天走 OpenAI SDK，是例外），也不要在 React Query 里再配 `retry`；详见 `docs/networking.md`
 - 不要在每个文件 `import 'react-native-gesture-handler'`，根 `_layout.tsx` 已经引了
 - Android 上 `expo-contacts` 需要在 `app.json` 写 `permissions: ["android.permission.READ_CONTACTS"]`
 - streaming SSE 用 `fetch` + `ReadableStream`（或 OpenAI SDK），**不要 EventSource**（RN 不支持）

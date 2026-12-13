@@ -3,10 +3,9 @@ import { fetchWithRetry } from '@/lib/api/fetchWithRetry';
 
 export async function apiFetch<T>(
   url: string,
-  init?: RequestInit,
-  signal?: AbortSignal,
+  { signal }: { signal?: AbortSignal } = {},
 ): Promise<T> {
-  const res = await fetchWithRetry(url, init, { signal });
+  const res = await fetchWithRetry(url, {}, { signal });
   if (!res.ok) {
     throw new ApiError(res.status, `请求失败：${res.status} ${res.statusText}`);
   }
