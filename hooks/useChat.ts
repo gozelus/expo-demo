@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { streamChat, type ChatMessage } from '@/lib/ai/dashscope';
 
@@ -19,6 +19,10 @@ export function useChat() {
   const [messages, setMessages] = useState<DisplayMessage[]>([SYSTEM_MESSAGE]);
   const [streaming, setStreaming] = useState(false);
   const idCounter = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // 离开聊天页就中止进行中的流，避免卸载后还在 setState
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const reset = useCallback(() => {
     if (streaming) return;
@@ -48,13 +52,15 @@ export function useChat() {
 
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
     setStreaming(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       const history: ChatMessage[] = [...messages, userMsg]
         .filter((m): m is DisplayMessage => m.role !== undefined)
         .map(({ role, content }) => ({ role, content }));
 
-      for await (const delta of streamChat(history)) {
+      for await (const delta of streamChat(history, controller.signal)) {
         setMessages((prev) =>
           prev.map((m) => {
             if (m.id !== assistantId) return m;
@@ -68,6 +74,7 @@ export function useChat() {
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e) {
+      if (controller.signal.aborted) return;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setMessages((prev) =>
         prev.map((m) =>
@@ -77,7 +84,7 @@ export function useChat() {
         ),
       );
     } finally {
-      setStreaming(false);
+      if (!controller.signal.aborted) setStreaming(false);
     }
   }, [messages, streaming]);
 

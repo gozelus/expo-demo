@@ -32,7 +32,7 @@ app/
     index.tsx                  🏠 Home 性能展示（FlashList 1 万条 + FpsMeter）
     camera.tsx                 📷 相机（CameraView + 快门触觉）
     contacts.tsx               👥 通讯录（SectionList 字母分组）
-    network.tsx                🌐 网络（PokéAPI + React Query）
+    network.tsx                🌐 网络（Hacker News + React Query）
     chat.tsx                   🤖 AI 聊天（DashScope streaming）
   contacts/[id].tsx            联系人详情（sharedTransitionTag 共享元素）
 
@@ -45,11 +45,13 @@ components/ui/
 hooks/
   useContacts.ts               权限 + 读取 + 排序
   useChat.ts                   AI streaming 状态机
-  usePokemonList.ts            PokéAPI + React Query
+  useTopNews.ts                Hacker News + React Query
 
 lib/
   permissions.ts               权限请求 + settings deeplink（唯一入口）
-  api/client.ts                fetch wrapper + ApiError
+  api/client.ts                apiFetch（走 fetchWithRetry，非 2xx 抛 ApiError）
+  api/fetchWithRetry.ts        统一超时 / 重试 / 取消（数值只在这里定义）
+  api/errors.ts                ApiError
   api/queryKeys.ts             React Query keys 命名空间
   ai/dashscope.ts              OpenAI 兼容模式调 DashScope，streamChat
 
@@ -77,6 +79,7 @@ assets/
 ## 常见 pitfalls（claude 容易踩的）
 
 - `expo-camera` 用 **`CameraView`** 不是旧的 `Camera`（已 deprecated）。注意 v17 的 import 形态是 `import { CameraView, useCameraPermissions } from 'expo-camera'`
+- 网络请求一律走 `lib/api/client.ts` 的 `apiFetch`（或 `fetchWithRetry`），**不要直接写 `fetch`**，也不要在 React Query 里再配 `retry`；详见 `docs/networking.md`
 - 不要在每个文件 `import 'react-native-gesture-handler'`，根 `_layout.tsx` 已经引了
 - Android 上 `expo-contacts` 需要在 `app.json` 写 `permissions: ["android.permission.READ_CONTACTS"]`
 - streaming SSE 用 `fetch` + `ReadableStream`（或 OpenAI SDK），**不要 EventSource**（RN 不支持）

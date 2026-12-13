@@ -1,6 +1,8 @@
 import { fetch as expoFetch } from 'expo/fetch';
 import OpenAI from 'openai';
 
+import { MAX_RETRIES, REQUEST_TIMEOUT_MS } from '@/lib/api/fetchWithRetry';
+
 const apiKey = process.env.EXPO_PUBLIC_DASHSCOPE_API_KEY;
 const baseURL = process.env.EXPO_PUBLIC_DASHSCOPE_BASE_URL;
 const model = process.env.EXPO_PUBLIC_DASHSCOPE_MODEL ?? 'qwen-plus';
@@ -16,6 +18,9 @@ export const dashscope = new OpenAI({
   baseURL,
   fetch: expoFetch as unknown as typeof fetch,
   dangerouslyAllowBrowser: true,
+  // 与 lib/api/fetchWithRetry.ts 同一套超时/重试数值
+  timeout: REQUEST_TIMEOUT_MS,
+  maxRetries: MAX_RETRIES,
 });
 
 export type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string };
@@ -27,12 +32,14 @@ export type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: stri
  */
 export type ChatDelta = { text: string; thinking: boolean };
 
-export async function* streamChat(messages: ChatMessage[]): AsyncGenerator<ChatDelta> {
-  const stream = await dashscope.chat.completions.create({
-    model,
-    messages,
-    stream: true,
-  });
+export async function* streamChat(
+  messages: ChatMessage[],
+  signal?: AbortSignal,
+): AsyncGenerator<ChatDelta> {
+  const stream = await dashscope.chat.completions.create(
+    { model, messages, stream: true },
+    { signal },
+  );
   for await (const chunk of stream) {
     const delta = chunk.choices[0]?.delta as
       | { content?: string; reasoning_content?: string }

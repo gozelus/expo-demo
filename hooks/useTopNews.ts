@@ -22,7 +22,8 @@ const PAGE_SIZE = 20;
 function useTopStoryIds() {
   return useQuery({
     queryKey: queryKeys.news.topIds(),
-    queryFn: () => apiFetch<number[]>(`${HN_API}/topstories.json`),
+    queryFn: ({ signal }) =>
+      apiFetch<number[]>(`${HN_API}/topstories.json`, undefined, signal),
     staleTime: 1000 * 60 * 5,
   });
 }
@@ -38,11 +39,11 @@ export function useTopNewsInfinite() {
     queryKey: queryKeys.news.pages(),
     enabled: !!ids,
     initialPageParam: 0,
-    queryFn: async ({ pageParam }) => {
+    queryFn: async ({ pageParam, signal }) => {
       if (!ids) return [] as NewsItem[];
       const slice = ids.slice(pageParam, pageParam + PAGE_SIZE);
       const items = await Promise.all(
-        slice.map((id) => apiFetch<NewsItem>(`${HN_API}/item/${id}.json`)),
+        slice.map((id) => apiFetch<NewsItem>(`${HN_API}/item/${id}.json`, undefined, signal)),
       );
       return items.filter((it): it is NewsItem => it !== null);
     },

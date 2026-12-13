@@ -1,12 +1,12 @@
-export class ApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-    this.name = 'ApiError';
-  }
-}
+import { ApiError } from '@/lib/api/errors';
+import { fetchWithRetry } from '@/lib/api/fetchWithRetry';
 
-export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+export async function apiFetch<T>(
+  url: string,
+  init?: RequestInit,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetchWithRetry(url, init, { signal });
   if (!res.ok) {
     throw new ApiError(res.status, `请求失败：${res.status} ${res.statusText}`);
   }
