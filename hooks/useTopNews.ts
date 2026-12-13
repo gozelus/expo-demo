@@ -22,7 +22,8 @@ const PAGE_SIZE = 20;
 function useTopStoryIds() {
   return useQuery({
     queryKey: queryKeys.news.topIds(),
-    queryFn: () => apiFetch<number[]>(`${HN_API}/topstories.json`),
+    queryFn: ({ signal }) =>
+      apiFetch<number[]>(`${HN_API}/topstories.json`, { signal }),
     staleTime: 1000 * 60 * 5,
   });
 }
@@ -32,17 +33,17 @@ function useTopStoryIds() {
  * 通过 enabled 等 id 列表先到位再 fire。
  */
 export function useTopNewsInfinite() {
-  const { data: ids } = useTopStoryIds();
+  const { data: ids, isError: idsError, error: idsErr, refetch: refetchIds } = useTopStoryIds();
 
-  return useInfiniteQuery({
+  const pages = useInfiniteQuery({
     queryKey: queryKeys.news.pages(),
     enabled: !!ids,
     initialPageParam: 0,
-    queryFn: async ({ pageParam }) => {
+    queryFn: async ({ pageParam, signal }) => {
       if (!ids) return [] as NewsItem[];
       const slice = ids.slice(pageParam, pageParam + PAGE_SIZE);
       const items = await Promise.all(
-        slice.map((id) => apiFetch<NewsItem>(`${HN_API}/item/${id}.json`)),
+        slice.map((id) => apiFetch<NewsItem>(`${HN_API}/item/${id}.json`, { signal })),
       );
       return items.filter((it): it is NewsItem => it !== null);
     },
@@ -52,6 +53,12 @@ export function useTopNewsInfinite() {
       return nextStart < total ? nextStart : undefined;
     },
   });
+
+  // id 列表拿不到时分页 query 一直是 pending，把这个错误暴露出来，页面才能显示错误态和重试
+  if (idsError && !ids) {
+    return { ...pages, isError: true as const, error: idsErr, refetch: refetchIds };
+  }
+  return pages;
 }
 
 export function formatRelativeTime(unixSec: number): string {

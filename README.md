@@ -47,7 +47,7 @@ npm start
 - [ ] 首屏「性能」Tab：右上 fps 仪表显示 ≥58（绿色）
 - [ ] 「相机」Tab：点快门有触觉反馈 + 圆环动画
 - [ ] 「通讯录」Tab：列表按字母分组，点联系人有共享元素动画
-- [ ] 「网络」Tab：能加载到宝可梦图片，下拉刷新有效
+- [ ] 「网络」Tab：能加载到 Hacker News 列表，下拉刷新有效
 - [ ] 「AI」Tab：发消息能看到一字一字流式吐字
 
 ## 给 Claude Code 改东西时怎么说话
@@ -63,7 +63,7 @@ npm start
 ```
 app/             Expo Router 文件路由（5 个 Tab + 详情页）
 components/      UI 组件（SpringPressable / FpsMeter / Skeleton ...）
-hooks/           业务 hook（useContacts / useChat / usePokemonList ...）
+hooks/           业务 hook（useContacts / useChat / useTopNews ...）
 lib/             基础设施（permissions / api / ai）
 docs/            团队文档
 scripts/         环境预检 + mock 数据生成

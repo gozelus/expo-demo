@@ -11,7 +11,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5,
-      retry: 1,
+      // 重试统一在 lib/api/fetchWithRetry.ts，这里不再叠一层
+      retry: false,
     },
   },
 });
